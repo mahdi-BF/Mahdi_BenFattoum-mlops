@@ -1,5 +1,13 @@
+cat > .gitignore <<'EOF'
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 .pytest_cache/
 .prefect/
+*.joblib
+Churn_Modelling.csv
+.env
+.env.*
+!.env.example
+EOF
