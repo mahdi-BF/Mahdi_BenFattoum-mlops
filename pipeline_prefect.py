@@ -197,6 +197,40 @@ def evaluate_model_task(model, x_test, y_test):
 
 
 # ==================================================
+# TASK 11 : Prediction
+# ==================================================
+
+
+@task(name="Predict Model")
+def predict_model_task(model, x_test):
+    predictions = model.predict(x_test)
+
+    print("Predictions completed!")
+    print("First 10 predictions:", predictions[:10])
+
+    return predictions
+
+
+# ==================================================
+# TASK 12 : Clean Generated Files
+# ==================================================
+
+
+@task(name="Clean Generated Files")
+def clean_generated_files():
+    generated_files = ["model.joblib", "scaler.joblib"]
+
+    for filename in generated_files:
+        file_path = PROJECT_DIR / filename
+
+        if file_path.exists():
+            file_path.unlink()
+            print(f"{filename} deleted successfully!")
+        else:
+            print(f"{filename} does not exist.")
+
+
+# ==================================================
 # FLOW 1 : CODE
 # ==================================================
 
@@ -273,6 +307,41 @@ def all_flow():
 
 
 # ==================================================
+# FLOW 5 : INSTALL
+# ==================================================
+
+
+@flow(name="install")
+def install_flow():
+    install_dependencies()
+
+
+# ==================================================
+# FLOW 6 : CLEAN
+# ==================================================
+
+
+@flow(name="clean")
+def clean_flow():
+    clean_generated_files()
+
+
+# ==================================================
+# FLOW 7 : PREDICT
+# ==================================================
+
+
+@flow(name="predict")
+def predict_flow():
+
+    x_train, x_test, y_train, y_test = prepare_data_task()
+
+    model = load_model_task()
+
+    predict_model_task(model, x_test)
+
+
+# ==================================================
 # EXECUTION PRINCIPALE
 # ==================================================
 
@@ -284,7 +353,16 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--flow",
-        choices=["all", "train", "entrainement", "evaluate", "code"],
+        choices=[
+            "all",
+            "train",
+            "entrainement",
+            "evaluate",
+            "code",
+            "install",
+            "clean",
+            "predict",
+        ],
         required=True,
         help="Flow a executer",
     )
@@ -302,3 +380,12 @@ if __name__ == "__main__":
 
     elif args.flow == "code":
         code_flow()
+
+    elif args.flow == "install":
+        install_flow()
+
+    elif args.flow == "clean":
+        clean_flow()
+
+    elif args.flow == "predict":
+        predict_flow()
