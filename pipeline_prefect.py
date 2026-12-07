@@ -231,21 +231,61 @@ def clean_generated_files():
 
 
 # ==================================================
+# TASK 13 : Start FastAPI
+# ==================================================
+
+
+@task(name="Start FastAPI")
+def start_api():
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8000",
+        ],
+        cwd=PROJECT_DIR,
+        check=True,
+    )
+
+
+# ==================================================
+# TASK 14 : Start Streamlit
+# ==================================================
+
+
+@task(name="Start Streamlit")
+def start_streamlit():
+    subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "streamlit",
+            "run",
+            "streamlit_app.py",
+            "--server.port",
+            "8501",
+        ],
+        cwd=PROJECT_DIR,
+    )
+    print("Streamlit started on port 8501!")
+
+
+# ==================================================
 # FLOW 1 : CODE
 # ==================================================
 
 
 @flow(name="code")
 def code_flow():
-
     install_dependencies()
-
     format_code()
-
     check_code_quality()
-
     check_code_security()
-
     run_unit_tests()
 
 
@@ -256,7 +296,6 @@ def code_flow():
 
 @flow(name="train")
 def train_flow():
-
     install_dependencies()
 
     x_train, x_test, y_train, y_test = prepare_data_task()
@@ -273,7 +312,6 @@ def train_flow():
 
 @flow(name="evaluate")
 def evaluate_flow():
-
     install_dependencies()
 
     x_train, x_test, y_train, y_test = prepare_data_task()
@@ -290,11 +328,8 @@ def evaluate_flow():
 
 @flow(name="all")
 def all_flow():
-
-    # Etapes liees au code
     code_flow()
 
-    # Etapes liees au Machine Learning
     x_train, x_test, y_train, y_test = prepare_data_task()
 
     model = train_model_task(x_train, y_train)
@@ -333,12 +368,32 @@ def clean_flow():
 
 @flow(name="predict")
 def predict_flow():
-
     x_train, x_test, y_train, y_test = prepare_data_task()
 
     model = load_model_task()
 
     predict_model_task(model, x_test)
+
+
+# ==================================================
+# FLOW 8 : API
+# ==================================================
+
+
+@flow(name="api")
+def api_flow():
+    start_api()
+
+
+# ==================================================
+# FLOW 9 : FULL APPLICATION
+# ==================================================
+
+
+@flow(name="full_app")
+def full_app_flow():
+    start_api()
+    start_streamlit()
 
 
 # ==================================================
@@ -362,6 +417,8 @@ if __name__ == "__main__":
             "install",
             "clean",
             "predict",
+            "api",
+            "full_app",
         ],
         required=True,
         help="Flow a executer",
@@ -389,3 +446,9 @@ if __name__ == "__main__":
 
     elif args.flow == "predict":
         predict_flow()
+
+    elif args.flow == "api":
+        api_flow()
+
+    elif args.flow == "full_app":
+        full_app_flow()

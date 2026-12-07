@@ -96,3 +96,27 @@ def load_model(model_path="model.joblib"):
     print("Model loaded successfully")
 
     return model
+
+
+# 7. Prédiction
+def predict(model, scaler, features):
+
+    columns = [
+        "CreditScore",
+        "Gender",
+        "Age",
+        "Tenure",
+        "Balance",
+        "NumOfProducts",
+        "HasCrCard",
+        "IsActiveMember",
+        "EstimatedSalary",
+    ]
+
+    data = pd.DataFrame([features], columns=columns)
+
+    data_scaled = scaler.transform(data)
+
+    prediction = model.predict(data_scaled)
+
+    return int(prediction[0])
